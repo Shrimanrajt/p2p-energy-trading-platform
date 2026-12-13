@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Wallet Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; cursor: pointer; }
+        .result { margin: 20px 0; padding: 15px; background: #f5f5f5; border-radius: 5px; }
+        .error { background: #ffe6e6; color: #cc0000; }
+        .success { background: #e6ffe6; color: #006600; }
+    </style>
+</head>
+<body>
+    <h1>Wallet Connection Test</h1>
+    
+    <button onclick="checkMetaMask()">Check MetaMask</button>
+    <button onclick="connectWallet()">Connect Wallet</button>
+    <button onclick="checkNetwork()">Check Network</button>
+    <button onclick="switchNetwork()">Switch to Polygon Amoy</button>
+    <button onclick="getBalance()">Get Balance</button>
+    
+    <div id="result" class="result"></div>
+
+    <script>
+        const AMOY_CHAIN_ID = "0x13882";
+        
+        function log(message, isError = false) {
+            const result = document.getElementById('result');
+            result.innerHTML = `<div class="${isError ? 'error' : 'success'}">${message}</div>`;
+        }
+        
+        async function checkMetaMask() {
+            if (typeof window.ethereum === 'undefined') {
+                log('❌ MetaMask is not installed. Please install MetaMask browser extension.', true);
+                return;
+            }
+            log('✅ MetaMask is installed!');
+        }
+        
+        async function connectWallet() {
+            try {
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                log(`✅ Wallet connected! Account: ${accounts[0]}`);
+            } catch (error) {
+                log(`❌ Failed to connect: ${error.message}`, true);
+            }
+        }
+        
+        async function checkNetwork() {
+            try {
+                const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+                const networkName = chainId === AMOY_CHAIN_ID ? 'Polygon Amoy' : 'Unknown Network';
+                log(`Current network: ${networkName} (Chain ID: ${chainId})`);
+            } catch (error) {
+                log(`❌ Failed to get network: ${error.message}`, true);
+            }
+        }
+        
+        async function switchNetwork() {
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: AMOY_CHAIN_ID }],
+                });
+                log('✅ Switched to Polygon Amoy!');
+            } catch (switchError) {
+                if (switchError.code === 4902) {
+                    // Network not added, try to add it
+                    try {
+                        await window.ethereum.request({
+                            method: 'wallet_addEthereumChain',
+                            params: [{
+                                chainId: AMOY_CHAIN_ID,
+                                chainName: 'Polygon Amoy Testnet',
+                                nativeCurrency: {
+                                    name: 'POL',
+                                    symbol: 'POL',
+                                    decimals: 18
+                                },
+                                rpcUrls: ['https://rpc-amoy.polygon.technology/'],
+                                blockExplorerUrls: ['https://amoy.polygonscan.com/']
+                            }]
+                        });
+                        log('✅ Added and switched to Polygon Amoy!');
+                    } catch (addError) {
+                        log(`❌ Failed to add network: ${addError.message}`, true);
+                    }
+                } else {
+                    log(`❌ Failed to switch network: ${switchError.message}`, true);
+                }
+            }
+        }
+        
+        async function getBalance() {
+            try {
+                const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                if (accounts.length === 0) {
+                    log('❌ No accounts connected. Please connect wallet first.', true);
+                    return;
+                }
+                
+                const balance = await window.ethereum.request({
+                    method: 'eth_getBalance',
+                    params: [accounts[0], 'latest']
+                });
+                
+                const balanceInEth = parseInt(balance, 16) / Math.pow(10, 18);
+                log(`✅ Balance: ${balanceInEth.toFixed(4)} POL`);
+            } catch (error) {
+                log(`❌ Failed to get balance: ${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+</html>

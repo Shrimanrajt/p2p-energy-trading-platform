@@ -1,0 +1,21 @@
+{
+  "name": "energy-trading-platform",
+  "version": "1.0.0",
+  "description": "AI-Powered Blockchain-Based P2P Energy Trading Platform",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend && npm install --prefix contracts && npm install --prefix iot",
+    "dev": "npm run dev:backend & npm run dev:frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:contracts": "npm run node --prefix contracts",
+    "dev:iot": "npm start --prefix iot",
+    "build:frontend": "npm run build --prefix frontend",
+    "test:backend": "npm test --prefix backend",
+    "test:contracts": "npm test --prefix contracts",
+    "deploy:local": "npm run deploy:local --prefix contracts",
+    "deploy:amoy": "npm run deploy:amoy --prefix contracts",
+    "db:init": "psql -U postgres -d energy_trading -f database/schema.sql",
+    "db:seed": "psql -U postgres -d energy_trading -f database/init.sql"
+  }
+}

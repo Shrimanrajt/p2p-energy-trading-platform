@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Polygon Amoy Connection</title>
+</head>
+<body>
+    <h1>Polygon Amoy Network Test</h1>
+    <button onclick="testConnection()">Test Connection</button>
+    <button onclick="addNetwork()">Add Polygon Amoy</button>
+    <div id="result"></div>
+
+    <script>
+        const AMOY_CHAIN_ID = "0x13882";
+        
+        async function testConnection() {
+            const result = document.getElementById('result');
+            result.innerHTML = "Testing...";
+            
+            try {
+                if (!window.ethereum) {
+                    result.innerHTML = "MetaMask not installed";
+                    return;
+                }
+                
+                const provider = new ethers.BrowserProvider(window.ethereum);
+                const network = await provider.getNetwork();
+                
+                result.innerHTML = `
+                    <h3>Current Network:</h3>
+                    <p>Chain ID: ${network.chainId.toString()} (hex: 0x${network.chainId.toString(16)})</p>
+                    <p>Name: ${network.name}</p>
+                    <p>Is Polygon Amoy: ${network.chainId.toString() === '80002' ? 'YES' : 'NO'}</p>
+                `;
+            } catch (error) {
+                result.innerHTML = `Error: ${error.message}`;
+            }
+        }
+        
+        async function addNetwork() {
+            const result = document.getElementById('result');
+            result.innerHTML = "Adding Polygon Amoy...";
+            
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_addEthereumChain',
+                    params: [{
+                        chainId: AMOY_CHAIN_ID,
+                        chainName: 'Polygon Amoy Testnet',
+                        nativeCurrency: {
+                            name: 'POL',
+                            symbol: 'POL',
+                            decimals: 18
+                        },
+                        rpcUrls: [
+                            'https://rpc-amoy.polygon.technology/',
+                            'https://polygon-amoy.blockpi.network/v1/rpc/public'
+                        ],
+                        blockExplorerUrls: ['https://amoy.polygonscan.com/']
+                    }]
+                });
+                
+                result.innerHTML = "Polygon Amoy added successfully!";
+            } catch (error) {
+                result.innerHTML = `Error adding network: ${error.message}`;
+            }
+        }
+    </script>
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "energy-trading-iot",
+  "version": "1.0.0",
+  "description": "IoT Smart Meter Simulator for P2P Energy Trading Platform",
+  "main": "simulator.js",
+  "scripts": {
+    "start": "node simulator.js",
+    "dev": "nodemon simulator.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "mqtt": "^5.3.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
